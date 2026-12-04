@@ -30,6 +30,7 @@ function validate(text: string): string[] {
   if (text.trim() === "") errors.push("empty or whitespace only");
   if (text !== text.trim()) errors.push("leading or trailing whitespace");
   if (/[\r\n]/.test(text)) errors.push("must be a single line");
+  if (/\t/.test(text)) errors.push("tab character not allowed");
   if (/ {2,}/.test(text)) errors.push("double space");
   const chars = graphemeCount(text);
   if (chars < 1 || chars > MAX_CHARS) {
@@ -58,6 +59,18 @@ function selfTest(): void {
   const sample = "Sorry, I fixed its neighbour with great confidence.";
   if (validate(sample).length > 0) {
     throw new Error("selfTest: valid sample was rejected");
+  }
+  // Subject guard (revision after first local test): the brief's first
+  // criterion is an apology that owns confidently fixing the wrong bug,
+  // so the entry must apologise, name the wrong bug, and show the
+  // certainty the joke lands on.
+  if (!/sorry/i.test(ENTRY)) throw new Error("selfTest: entry must apologise");
+  if (!/wrong bug/i.test(ENTRY)) throw new Error("selfTest: entry must name the wrong bug");
+  if (!/(sure|certain|confiden)/i.test(ENTRY)) {
+    throw new Error("selfTest: entry must show the agent's certainty");
+  }
+  if (validate("tab\tseparated words here.").length === 0) {
+    throw new Error("selfTest: should reject tab-separated text");
   }
 }
 
